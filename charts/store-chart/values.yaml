@@ -1,0 +1,17 @@
+store:
+  name: "my-store"
+  image: "wordpress:latest"
+  dbImage: "mysql:5.7"
+  dbPassword: "changeme"
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  host: "store.local"
+
+persistence:
+  enabled: true
+  size: 5Gi

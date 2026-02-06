@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "store-chart.fullname" . }}
+  labels:
+    {{- include "store-chart.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "store-chart.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "store-chart.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: wordpress
+          image: "{{ .Values.store.image }}"
+          env:
+            - name: WORDPRESS_DB_HOST
+              value: "127.0.0.1"
+            - name: WORDPRESS_DB_USER
+              value: "root"
+            - name: WORDPRESS_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "store-chart.fullname" . }}-secret
+                  key: db-password
+            - name: WORDPRESS_DB_NAME
+              value: "wordpress"
+          ports:
+            - containerPort: 80
+        - name: mysql
+          image: "{{ .Values.store.dbImage }}"
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "store-chart.fullname" . }}-secret
+                  key: db-password
+            - name: MYSQL_DATABASE
+              value: "wordpress"
